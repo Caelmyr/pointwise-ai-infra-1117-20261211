@@ -1,0 +1,13 @@
+{
+  "session": "day",
+  "arrivals": [
+    {
+      "tile": "rim2",
+      "group": "CD"
+    },
+    {
+      "tile": "body",
+      "group": "AB"
+    }
+  ]
+}

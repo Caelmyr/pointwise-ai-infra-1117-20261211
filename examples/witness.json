@@ -1,0 +1,95 @@
+{
+  "survey": "routine",
+  "gains": {
+    "A": 1,
+    "B": 2,
+    "C": 3,
+    "D": 4
+  },
+  "readings": [
+    {
+      "tile": "plate-0000-0",
+      "clear": true,
+      "heads": {
+        "A": 47,
+        "B": 68,
+        "C": 177,
+        "D": 200
+      }
+    },
+    {
+      "tile": "plate-0000-1",
+      "clear": true,
+      "heads": {
+        "A": 45,
+        "B": 60,
+        "C": 171,
+        "D": 184
+      }
+    },
+    {
+      "tile": "plate-0000-2",
+      "clear": true,
+      "heads": {
+        "A": 45,
+        "B": 64,
+        "C": 177,
+        "D": 200
+      }
+    },
+    {
+      "tile": "plate-0000-3",
+      "clear": true,
+      "heads": {
+        "A": 43,
+        "B": 64,
+        "C": 171,
+        "D": 184
+      }
+    },
+    {
+      "tile": "plate-0000-4",
+      "clear": true,
+      "heads": {
+        "A": 47,
+        "B": 68,
+        "C": 171,
+        "D": 192
+      }
+    },
+    {
+      "tile": "plate-0000-5",
+      "clear": true,
+      "heads": {
+        "A": 45,
+        "B": 60,
+        "C": 165,
+        "D": 192
+      }
+    },
+    {
+      "tile": "plate-0000-6",
+      "clear": true,
+      "heads": {
+        "A": 45,
+        "B": 64,
+        "C": 171,
+        "D": 192
+      }
+    },
+    {
+      "tile": "plate-0000-7",
+      "clear": true,
+      "heads": {
+        "A": 43,
+        "B": 64,
+        "C": 165,
+        "D": 192
+      }
+    }
+  ],
+  "isolated_pair": [
+    "C",
+    "D"
+  ]
+}

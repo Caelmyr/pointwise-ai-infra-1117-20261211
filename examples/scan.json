@@ -1,0 +1,11 @@
+{
+  "scan": "day.rim.main",
+  "job": "day.rim",
+  "session": "day",
+  "tile": "rim",
+  "probe": "heads-cd",
+  "values": [
+    3000,
+    3200
+  ]
+}
