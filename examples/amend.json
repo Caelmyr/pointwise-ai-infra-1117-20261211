@@ -1,0 +1,13 @@
+{
+  "session": "fault-day",
+  "remove": [
+    "fault-day.C2"
+  ],
+  "add": [
+    {
+      "job": "fault-day.C4",
+      "tile": "C4",
+      "group": "CD"
+    }
+  ]
+}

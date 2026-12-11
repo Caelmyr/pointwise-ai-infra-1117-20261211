@@ -14,9 +14,13 @@ class Absent(ValueError):
 SCHEMA = ('CREATE TABLE IF NOT EXISTS surveys(id TEXT PRIMARY KEY, body TEXT NOT NULL, report TEXT NOT NULL)',
           'CREATE TABLE IF NOT EXISTS sessions(id TEXT PRIMARY KEY, survey TEXT NOT NULL REFERENCES surveys(id), route TEXT NOT NULL, active INTEGER NOT NULL)',
           'CREATE UNIQUE INDEX IF NOT EXISTS active_session ON sessions(active) WHERE active=1',
-          'CREATE TABLE IF NOT EXISTS jobs(id TEXT PRIMARY KEY, session TEXT NOT NULL REFERENCES sessions(id), tile TEXT NOT NULL, band TEXT NOT NULL, UNIQUE(session,tile))',
+          'CREATE TABLE IF NOT EXISTS jobs(id TEXT PRIMARY KEY, session TEXT NOT NULL REFERENCES sessions(id), tile TEXT NOT NULL, band TEXT NOT NULL, path TEXT NOT NULL, removed INTEGER NOT NULL DEFAULT 0, UNIQUE(session,tile))',
           'CREATE TABLE IF NOT EXISTS scans(id TEXT PRIMARY KEY, job TEXT NOT NULL REFERENCES jobs(id), body TEXT NOT NULL)',
           'CREATE TABLE IF NOT EXISTS releases(job TEXT PRIMARY KEY REFERENCES jobs(id), scan TEXT UNIQUE NOT NULL REFERENCES scans(id), body TEXT NOT NULL)')
+
+REVISION = 3
+MIGRATIONS = {1: ('ALTER TABLE jobs ADD COLUMN removed INTEGER NOT NULL DEFAULT 0',),
+             2: ('ALTER TABLE jobs ADD COLUMN path TEXT NOT NULL DEFAULT \'inline\'',)}
 
 
 def json_text(obj):
@@ -44,9 +48,15 @@ class Archive:
                 db.execute('BEGIN IMMEDIATE')
                 for sql in SCHEMA:
                     db.execute(sql)
-                db.execute('PRAGMA user_version=1')
+                db.execute(f'PRAGMA user_version={REVISION}')
                 db.commit()
-            elif revision != 1:
+            elif revision in MIGRATIONS:
+                db.execute('BEGIN IMMEDIATE')
+                for sql in MIGRATIONS[revision]:
+                    db.execute(sql)
+                db.execute(f'PRAGMA user_version={REVISION}')
+                db.commit()
+            elif revision != REVISION:
                 raise Conflict(f'unsupported archive version {revision}')
             db.execute('BEGIN IMMEDIATE' if write else 'BEGIN')
             try:
@@ -82,7 +92,8 @@ class Archive:
     @staticmethod
     def job(db, name):
         row = need(db, 'SELECT * FROM jobs WHERE id=?', (name,), 'job not found')
-        return {'job': row['id'], 'session': row['session'], 'tile': row['tile'], 'group': row['band']}
+        return {'job': row['id'], 'session': row['session'], 'tile': row['tile'], 'group': row['band'],
+                'route': row['path'], 'removed': bool(row['removed'])}
 
     @staticmethod
     def scan(db, name):

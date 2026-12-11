@@ -1,10 +1,10 @@
 import sqlite3
 from pathlib import Path
 from ..evidence import Reading, authorize, canonical_band_envelope, classify_receipts, inspect, paired_bands, summary, trace_departure, upcoming_requirements
-from ..ledger import Absent, Archive, Conflict, backup, jobs, json_text, releases, save_export, scan_sessions, scans, sessions, tallies, verify, window_export
+from ..ledger import Absent, Archive, Conflict, backup, jobs, jobs_withdrawn, json_text, releases, save_export, scan_sessions, scans, sessions, tallies, verify, window_export
 from ..signals import band_sensitivity, channel_agreement, compare_signals, diagnose, fit_differences, gains_report, repeatability, residual, scatter_report, signal_review
 from ..witness import Survey, compare_coverage, coverage, label, object_fields, range_check, trace_tile
-from ..workpieces import Arrival, HEAD_GROUPS, ORDER_LIMITS, SessionRequest, arrivals_from_doc, choose_route, compare_handoff, dispatch_form, group_wait, handoff_unreleased, lane_report, queue_preview, shift_handoff
+from ..workpieces import Arrival, HEAD_GROUPS, ORDER_LIMITS, SessionRequest, amendment_form, arrivals_from_doc, compare_handoff, dispatch_form, dispatch_roster, group_wait, handoff_unreleased, lane_report, queue_allowed, queue_preview, route_decision, shift_handoff
 
 
 class Station:
@@ -41,18 +41,19 @@ class Station:
             prior = db.execute('SELECT id FROM jobs WHERE id=?', (entry.job,)).fetchone()
             if prior is not None:
                 old = self.archive.job(db, entry.job)
-                if old != entry.portable():
+                if (old['job'], old['session'], old['tile'], old['group'], old['route']) != (
+                        entry.job, entry.session, entry.tile, entry.group, session['route']):
                     raise Conflict('job identity already used for another tile')
-                return old
+                return {key: old[key] for key in ('job', 'session', 'tile', 'group')}
             if not session['active']:
                 raise Conflict('session is closed')
             if session['route'] == 'inline' and HEAD_GROUPS[entry.group].intersection(report['heads_on_hold']):
                 raise Conflict(f'{entry.group} has no direct clearance')
-            count, = db.execute('SELECT count(*) FROM jobs WHERE session=?', (entry.session,)).fetchone()
+            count, = db.execute('SELECT count(*) FROM jobs WHERE session=? AND removed=0', (entry.session,)).fetchone()
             if count >= ORDER_LIMITS[session['route']]:
                 raise Conflict('session has no remaining pass slots')
             try:
-                db.execute('INSERT INTO jobs VALUES (?,?,?,?)', (entry.job, entry.session, entry.tile, entry.group))
+                db.execute('INSERT INTO jobs(id,session,tile,band,path,removed) VALUES (?,?,?,?,?,0)', (entry.job, entry.session, entry.tile, entry.group, session['route']))
             except sqlite3.IntegrityError as error:
                 raise Conflict('tile is already in the session') from error
             return entry.portable()
@@ -87,10 +88,60 @@ class Station:
                 raise Conflict('session is closed')
             measure = Reading.load(self.archive.scan(db, proof))
             result = authorize(queued, session, measure)
-            receipt = {**queued, 'scan': proof, 'route': session['route'], 'survey': session['survey'],
-                       'departed': True, **result}
+            _, diagnosis = self.archive.survey(db, session['survey'])
+            snapshot = {'status': diagnosis['status'], 'scope': diagnosis.get('scope'),
+                        'group': diagnosis.get('group'), 'heads_on_hold': diagnosis['heads_on_hold'],
+                        'reason': diagnosis.get('reason')}
+            receipt = {**queued, 'scan': proof, 'route': queued['route'], 'survey': session['survey'],
+                       'diagnosis': snapshot, 'departed': True, **result}
             db.execute('INSERT INTO releases VALUES (?,?,?)', (job, proof, json_text(receipt)))
             return receipt
+
+    def amend(self, body):
+        request = amendment_form(body)
+        with self.archive.access(write=True) as db:
+            session = self.archive.session(db, request['session'])
+            if not session['active']:
+                raise Conflict('session is closed')
+            _, report = self.archive.survey(db, session['survey'])
+            allowed = queue_allowed(session['route'], report['heads_on_hold'])
+            if not allowed:
+                raise Conflict('the shift path has no cleared group')
+            released = {row['job'] for row in releases(db, session['session'])}
+            removed = []
+            for name in request['remove']:
+                queued = self.archive.job(db, name)
+                if queued['session'] != session['session']:
+                    raise Conflict('job belongs to another shift')
+                if name in released:
+                    raise Conflict('a departed item still occupies its original slot and cannot be withdrawn')
+                db.execute('UPDATE jobs SET removed=1 WHERE id=? AND removed=0', (name,))
+                removed.append(name)
+            added = []
+            for entry in request['add']:
+                if entry['group'] not in allowed:
+                    raise Conflict(f'{entry["group"]} does not meet the open gate conditions')
+                if db.execute('SELECT id FROM jobs WHERE id=?', (entry['job'],)).fetchone() is not None:
+                    raise Conflict('job identity already used for another tile')
+                if entry['job'] in removed:
+                    raise Conflict('a corrected job cannot be added back under the same identity')
+                count, = db.execute('SELECT count(*) FROM jobs WHERE session=? AND removed=0', (session['session'],)).fetchone()
+                if count >= ORDER_LIMITS[session['route']]:
+                    raise Conflict('session has no remaining pass slots')
+                try:
+                    db.execute('INSERT INTO jobs(id,session,tile,band,path,removed) VALUES (?,?,?,?,?,0)', (entry['job'], session['session'], entry['tile'], entry['group'], session['route']))
+                except sqlite3.IntegrityError as error:
+                    raise Conflict('tile is already in the session') from error
+                added.append(entry['job'])
+            lane = lane_report(session, report, jobs(db, session['session']),
+                               releases(db, session['session']), jobs_withdrawn(db, session['session']))
+            return {**lane, 'removed': removed, 'added': added}
+
+    def withdraw(self, body):
+        """Retire a queued candidate without inventing a replacement."""
+        if not isinstance(body, dict) or body.keys() != {'session', 'job'}:
+            raise InputError('withdrawal requires session and job')
+        return self.amend({'session': body['session'], 'remove': [body['job']], 'add': []})
 
     def close(self, name):
         label(name, 'session')
@@ -136,7 +187,8 @@ class Station:
         with self.archive.access() as db:
             session = self.archive.session(db, name)
             _, diagnosis = self.archive.survey(db, session['survey'])
-            return lane_report(session, diagnosis, jobs(db, name), releases(db, name))
+            return lane_report(session, diagnosis, jobs(db, name), releases(db, name),
+                               jobs_withdrawn(db, name))
 
     def status(self):
         with self.archive.access() as db:
@@ -153,7 +205,7 @@ class Station:
             proof = scans(db, name)
             receipt = self.archive.release(db, name)
             result = inspect(job, session, proof)
-            return {**result, 'scan_summary': summary(proof),
+            return {**result, 'removed': job['removed'], 'scan_summary': summary(proof),
                     'departure': trace_departure(receipt, proof) if receipt else None}
 
     def audit_session(self, name):
@@ -192,7 +244,7 @@ class Station:
 
     def handoff(self, name):
         data = self.export(name)
-        return shift_handoff(data['session'], data['jobs'], data['releases'])
+        return shift_handoff(data['session'], data['jobs'], data['releases'], data['withdrawn'])
 
     def handoff_compare(self, before, after):
         return compare_handoff(self.handoff(before),self.handoff(after))
@@ -212,7 +264,7 @@ class Station:
     def laboratory(self, name):
         data=self.export(name)
         departed={row['job'] for row in data['releases']}
-        todo=[row for row in data['jobs'] if row['job'] not in departed]
+        todo=[row for row in data['jobs'] if row['job'] not in departed and not row.get('removed')]
         return {'session':name,'outstanding':upcoming_requirements(todo,data['session']['route'])}
 
     def head_delta(self, name, first, second):
@@ -240,7 +292,23 @@ class Station:
         request = dispatch_form(body)
         with self.archive.access() as db:
             _, report = self.archive.survey(db, request['survey'])
-        route = choose_route(report, request['arrivals'])
-        issued = self.plan({'session':request['session'], 'survey':request['survey'], 'route':route})
-        preview = self.previews(issued['session'],request['arrivals'])
-        return {'assignment':issued,'intake':preview}
+            existing = db.execute('SELECT id FROM sessions WHERE id=?', (request['session'],)).fetchone()
+            if existing is not None:
+                record = self.archive.session(db, request['session'])
+                if not record['active']:
+                    raise Conflict('session is closed')
+                allowed = queue_allowed(record['route'], report['heads_on_hold'])
+                remaining = ORDER_LIMITS[record['route']] - len(
+                    [row for row in jobs(db, record['session']) if not row['removed']])
+                decision = {'session': record['session'], 'route': record['route'],
+                            'heads_on_hold': report['heads_on_hold']}
+                roster = dispatch_roster(decision, request['arrivals'], remaining)
+                return {'assignment': {**record, 'capacity': ORDER_LIMITS[record['route']], 'reused': True},
+                        'decision': {'route': record['route'], 'reason': 'the gate is already open this shift'},
+                        'intake': roster}
+        decision = route_decision(report, request['arrivals'], request['strategy'])
+        issued = self.plan({'session':request['session'], 'survey':request['survey'], 'route':decision['route']})
+        roster = dispatch_roster({**decision, 'session': request['session'], 'heads_on_hold': report['heads_on_hold']},
+                                 request['arrivals'], ORDER_LIMITS[decision['route']])
+        return {'assignment':issued, 'decision': {**decision, 'heads_on_hold': report['heads_on_hold']},
+                'intake': roster}

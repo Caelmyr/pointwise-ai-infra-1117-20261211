@@ -1,11 +1,9 @@
 from collections import Counter
-from .ticket import EvidenceError, Reading, authorize
+from .ticket import EvidenceError, Reading, authorize, required_probe
 
 
 def expected(job, session):
-    if session['route'] == 'reference':
-        return 'reference'
-    return 'heads-' + job['group'].lower()
+    return required_probe(job, session)
 
 
 def inspect(job, session, candidates):
@@ -31,7 +29,7 @@ def classify_receipts(releases):
             out['duplicates'].append(receipt['job'])
             continue
         consumed.add(receipt['scan'])
-        key = 'matched' if expected(receipt, receipt) == receipt['probe'] else 'unexpected_probe'
+        key = 'matched' if receipt['probe'] == required_probe(receipt, receipt) else 'unexpected_probe'
         out[key].append(receipt['job'])
     return out
 
@@ -50,7 +48,7 @@ def summary(scans):
 def trace_departure(receipt, scans):
     bound = [row for row in scans if row['scan'] == receipt['scan']]
     alternatives = sorted(row['scan'] for row in scans if row['scan'] != receipt['scan'])
-    wanted = expected(receipt, receipt)
+    wanted = required_probe(receipt, receipt)
     if len(bound) != 1 or bound[0]['job'] != receipt['job']:
         return {'job': receipt['job'], 'expected': wanted, 'verified': False, 'unconsumed': alternatives}
     proof = Reading.load(bound[0])

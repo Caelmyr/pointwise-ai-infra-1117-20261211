@@ -21,8 +21,10 @@ def tallies(db):
 def window_export(archive, name, db):
     session = archive.session(db, name)
     source, diagnosis = archive.survey(db, session['survey'])
+    roster = jobs(db, name)
     return {'session':session, 'diagnosis':diagnosis, 'witness_count':len(source['readings']),
-            'jobs':jobs(db,name),'scans':scan_payloads(db,name),'releases':releases(db,name)}
+            'jobs':[row for row in roster if not row['removed']],'scans':scan_payloads(db,name),
+            'releases':releases(db,name),'withdrawn':[row for row in roster if row['removed']]}
 
 
 def save_export(path, payload):

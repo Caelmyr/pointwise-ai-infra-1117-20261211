@@ -2,9 +2,17 @@ import json
 from .archive import Absent
 
 
-def jobs(db, name):
-    return [{'job': row['id'], 'session': row['session'], 'tile': row['tile'], 'group': row['band']}
-            for row in db.execute('SELECT * FROM jobs WHERE session=? ORDER BY id', (name,))]
+def jobs(db, name, *, live=False):
+    rows = db.execute('SELECT * FROM jobs WHERE session=? ORDER BY id', (name,))
+    return [{'job': row['id'], 'session': row['session'], 'tile': row['tile'], 'group': row['band'],
+             'route': row['path'], 'removed': bool(row['removed'])} for row in rows
+            if not live or not row['removed']]
+
+
+def jobs_withdrawn(db, name):
+    rows = db.execute('SELECT * FROM jobs WHERE session=? AND removed=1 ORDER BY id', (name,))
+    return [{'job': row['id'], 'session': row['session'], 'tile': row['tile'], 'group': row['band'],
+             'route': row['path'], 'removed': True} for row in rows]
 
 
 def scans(db, job):

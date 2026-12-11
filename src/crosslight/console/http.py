@@ -7,7 +7,7 @@ from .station import Station
 from ..ledger import Absent, Conflict
 from ..witness import InputError, MAX_BODY, decode_document
 
-POST = {'/api/diagnose':'diagnose','/api/plan':'plan','/api/queue':'queue','/api/scans':'read_scan','/api/preview':'preview','/api/dispatch':'dispatch'}
+POST = {'/api/diagnose':'diagnose','/api/plan':'plan','/api/queue':'queue','/api/scans':'read_scan','/api/preview':'preview','/api/dispatch':'dispatch','/api/amend':'amend'}
 GET = {'/api/session':('session','session'),'/api/receipt':('receipt','job'),'/api/scan-audit':('scan_audit','job'),
        '/api/signals':('review_signals','survey'),'/api/quality':('quality','survey'),'/api/handoff':('handoff','session')}
 
@@ -48,7 +48,7 @@ class Handler(BaseHTTPRequestHandler):
     def change(self,path):
         station = self.server.station
         if path in POST:
-            status = HTTPStatus.CREATED if path in ('/api/queue','/api/plan','/api/dispatch') else HTTPStatus.OK
+            status = HTTPStatus.CREATED if path in ('/api/queue','/api/plan','/api/dispatch','/api/amend') else HTTPStatus.OK
             return status, getattr(station, POST[path])(self.body())
         if path in ('/api/out','/api/close'):
             body = self.body()

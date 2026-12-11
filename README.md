@@ -29,6 +29,17 @@ python3 -m crosslight --archive scratch/line.db receipt day.rim
 python3 -m crosslight --archive scratch/line.db handoff day
 ```
 
+联合诊断与排班取舍（AB 组带同组共同扰动、CD 已核验隔离）：
+
+```bash
+python3 -m crosslight --archive scratch/joint.db diagnose examples/joint-fault.json
+python3 -m crosslight --archive scratch/joint.db dispatch examples/dispatch.json
+python3 -m crosslight --archive scratch/joint.db amend examples/amend.json
+python3 -m crosslight --archive scratch/joint.db session fault-day
+```
+
+`dispatch` 的 `strategy` 可取 `throughput`（默认，保留可采组四件出件量）或 `isolation`（让等待隔离组本班获独立结果）。`amend` 在首件核销后更正名单，退出件停止出站、让出余位，替补须符合原闸门条件。
+
 `quality` 和 `witness` 用于复核输入，`scan-audit` 核对入站证据与出站凭证，`copy FILE` 创建数据库备份，`export SESSION --file FILE` 生成单班交接材料。`rehearse` 以空归档演示换班后重开旧凭证。
 
 ## 本机 HTTP

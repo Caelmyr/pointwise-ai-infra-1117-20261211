@@ -8,7 +8,7 @@ from .evidence import sheet_summary
 from .exercises import bench, demo, fuzz, inspect_replay, rehearse
 from .witness import read_document
 
-DOCUMENT = ('diagnose','plan','queue','read-scan','preview','scan-sheet','zero-review','dispatch')
+DOCUMENT = ('diagnose','plan','queue','read-scan','preview','scan-sheet','zero-review','dispatch','amend')
 BY_SURVEY = ('quality','gains','scatter','review-signals','usage')
 BY_SESSION = ('close','session','audit-session','handoff','groups','laboratory','scan-envelopes')
 BY_JOB = ('receipt','scan-audit')

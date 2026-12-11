@@ -1,0 +1,23 @@
+{
+  "session": "fault-day",
+  "survey": "batch",
+  "strategy": "throughput",
+  "arrivals": [
+    {
+      "tile": "A1",
+      "group": "AB"
+    },
+    {
+      "tile": "C1",
+      "group": "CD"
+    },
+    {
+      "tile": "C2",
+      "group": "CD"
+    },
+    {
+      "tile": "C3",
+      "group": "CD"
+    }
+  ]
+}

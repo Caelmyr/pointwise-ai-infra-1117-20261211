@@ -1,0 +1,335 @@
+{
+  "survey": "batch",
+  "gains": {
+    "A": 1,
+    "B": 1,
+    "C": 1,
+    "D": 1
+  },
+  "isolated_pair": [
+    "C",
+    "D"
+  ],
+  "readings": [
+    {
+      "tile": "batch-00",
+      "clear": true,
+      "heads": {
+        "A": 58,
+        "B": 63,
+        "C": 65,
+        "D": 70
+      }
+    },
+    {
+      "tile": "batch-01",
+      "clear": true,
+      "heads": {
+        "A": 30,
+        "B": 35,
+        "C": 55,
+        "D": 40
+      }
+    },
+    {
+      "tile": "batch-02",
+      "clear": true,
+      "heads": {
+        "A": 50,
+        "B": 63,
+        "C": 65,
+        "D": 50
+      }
+    },
+    {
+      "tile": "batch-03",
+      "clear": true,
+      "heads": {
+        "A": 22,
+        "B": 35,
+        "C": 55,
+        "D": 60
+      }
+    },
+    {
+      "tile": "batch-04",
+      "clear": true,
+      "heads": {
+        "A": 40,
+        "B": 37,
+        "C": 65,
+        "D": 70
+      }
+    },
+    {
+      "tile": "batch-05",
+      "clear": true,
+      "heads": {
+        "A": 48,
+        "B": 45,
+        "C": 55,
+        "D": 40
+      }
+    },
+    {
+      "tile": "batch-06",
+      "clear": true,
+      "heads": {
+        "A": 32,
+        "B": 37,
+        "C": 65,
+        "D": 50
+      }
+    },
+    {
+      "tile": "batch-07",
+      "clear": true,
+      "heads": {
+        "A": 40,
+        "B": 45,
+        "C": 55,
+        "D": 60
+      }
+    },
+    {
+      "tile": "batch-08",
+      "clear": true,
+      "heads": {
+        "A": 58,
+        "B": 63,
+        "C": 45,
+        "D": 70
+      }
+    },
+    {
+      "tile": "batch-09",
+      "clear": true,
+      "heads": {
+        "A": 30,
+        "B": 35,
+        "C": 35,
+        "D": 40
+      }
+    },
+    {
+      "tile": "batch-10",
+      "clear": true,
+      "heads": {
+        "A": 50,
+        "B": 63,
+        "C": 45,
+        "D": 50
+      }
+    },
+    {
+      "tile": "batch-11",
+      "clear": true,
+      "heads": {
+        "A": 22,
+        "B": 35,
+        "C": 35,
+        "D": 60
+      }
+    },
+    {
+      "tile": "batch-12",
+      "clear": true,
+      "heads": {
+        "A": 40,
+        "B": 37,
+        "C": 45,
+        "D": 70
+      }
+    },
+    {
+      "tile": "batch-13",
+      "clear": true,
+      "heads": {
+        "A": 48,
+        "B": 45,
+        "C": 35,
+        "D": 40
+      }
+    },
+    {
+      "tile": "batch-14",
+      "clear": true,
+      "heads": {
+        "A": 32,
+        "B": 37,
+        "C": 45,
+        "D": 50
+      }
+    },
+    {
+      "tile": "batch-15",
+      "clear": true,
+      "heads": {
+        "A": 40,
+        "B": 45,
+        "C": 35,
+        "D": 60
+      }
+    },
+    {
+      "tile": "batch-16",
+      "clear": true,
+      "heads": {
+        "A": 58,
+        "B": 63,
+        "C": 65,
+        "D": 70
+      }
+    },
+    {
+      "tile": "batch-17",
+      "clear": true,
+      "heads": {
+        "A": 30,
+        "B": 35,
+        "C": 55,
+        "D": 40
+      }
+    },
+    {
+      "tile": "batch-18",
+      "clear": true,
+      "heads": {
+        "A": 50,
+        "B": 63,
+        "C": 65,
+        "D": 50
+      }
+    },
+    {
+      "tile": "batch-19",
+      "clear": true,
+      "heads": {
+        "A": 22,
+        "B": 35,
+        "C": 55,
+        "D": 60
+      }
+    },
+    {
+      "tile": "batch-20",
+      "clear": true,
+      "heads": {
+        "A": 40,
+        "B": 37,
+        "C": 65,
+        "D": 70
+      }
+    },
+    {
+      "tile": "batch-21",
+      "clear": true,
+      "heads": {
+        "A": 48,
+        "B": 45,
+        "C": 55,
+        "D": 40
+      }
+    },
+    {
+      "tile": "batch-22",
+      "clear": true,
+      "heads": {
+        "A": 32,
+        "B": 37,
+        "C": 65,
+        "D": 50
+      }
+    },
+    {
+      "tile": "batch-23",
+      "clear": true,
+      "heads": {
+        "A": 40,
+        "B": 45,
+        "C": 55,
+        "D": 60
+      }
+    },
+    {
+      "tile": "batch-24",
+      "clear": true,
+      "heads": {
+        "A": 58,
+        "B": 63,
+        "C": 45,
+        "D": 70
+      }
+    },
+    {
+      "tile": "batch-25",
+      "clear": true,
+      "heads": {
+        "A": 30,
+        "B": 35,
+        "C": 35,
+        "D": 40
+      }
+    },
+    {
+      "tile": "batch-26",
+      "clear": true,
+      "heads": {
+        "A": 50,
+        "B": 63,
+        "C": 45,
+        "D": 50
+      }
+    },
+    {
+      "tile": "batch-27",
+      "clear": true,
+      "heads": {
+        "A": 22,
+        "B": 35,
+        "C": 35,
+        "D": 60
+      }
+    },
+    {
+      "tile": "batch-28",
+      "clear": true,
+      "heads": {
+        "A": 40,
+        "B": 37,
+        "C": 45,
+        "D": 70
+      }
+    },
+    {
+      "tile": "batch-29",
+      "clear": true,
+      "heads": {
+        "A": 48,
+        "B": 45,
+        "C": 35,
+        "D": 40
+      }
+    },
+    {
+      "tile": "batch-30",
+      "clear": true,
+      "heads": {
+        "A": 32,
+        "B": 37,
+        "C": 45,
+        "D": 50
+      }
+    },
+    {
+      "tile": "batch-31",
+      "clear": true,
+      "heads": {
+        "A": 40,
+        "B": 45,
+        "C": 35,
+        "D": 60
+      }
+    }
+  ]
+}
